@@ -1,0 +1,1 @@
+vllm-hust-ext @ git+https://github.com/vLLM-HUST/extension-manager.git@b544e54aa3a684d043d9d4216a1bdf10cbde4087

@@ -1,0 +1,35 @@
+# Ascend 910B2 CANN FIA 解码图 MOD
+
+在 vLLM Ascend 的 Qwen3 BF16 解码路径上复用固定容量的 CANN FIA 图。单请求使用 4K／8K 容量桶，可以关闭前缀缓存。多请求命中公共页时共享逻辑页表中的前缀，保留各自动态后缀。两条路径都使用宿主分配的物理 KV 页和 CANN FIA。
+
+本仓库采用 [vLLM-HUST Patch Plugin Template](https://github.com/vLLM-HUST/patch-plugin-template) 的独立 wheel、默认关闭、宿主源码指纹、排他资源声明、运行时证据和回退约定。Extension Manager 通过 Manifest 0.3 发现并启用 Bundle；vLLM 通过 `vllm.general_plugins` 加载 worker 钩子。适用范围为单张 910B2、单 rank、单 worker 进程、Qwen3 BF16、128-token KV 页、非推测解码及 `FULL_DECODE_ONLY`。钩子在 Ascend 正常导入 runner 后执行，对不匹配的宿主方法拒绝安装。
+
+[原理和历史对照](docs/DESIGN.md) · [安装版验证与复现](docs/EXPERIMENT.md)
+
+## 安装和启用
+
+在已安装兼容宿主的独立环境中操作。实测 Core 为 `0fc695fc6d1d82e9a5ac6835ac8e4e1c83703665`，Ascend 为 `5cb98caaadeff42b5b62b996e34bb2aaa29d20fd`，torch-npu 为 `2.10.0.post4`。
+
+```bash
+python3 -m pip install -r requirements-manager.txt
+python3 -m pip install .
+export VLLM_HUST_EXT_CONFIG="$PWD/.mod-manager.json"
+export VLLM_PLUGINS=ascend
+export VLLM_ENABLE_V1_MULTIPROCESSING=0
+bundle=org.vllm-hust.ascend-fia-decode-replay
+vllm-hust-ext extension validate "$bundle"
+vllm-hust-ext extension enable "$bundle"
+vllm-hust-ext extension check "$bundle"
+vllm-hust-ext run -- python3 -m vllm_ascend_fia_decode_replay.cold_prefix_eos_ab \
+    prompts.jsonl qasper-test-and-evaluator-v0.3.tgz cold.json --managed --max-tokens 128 --repeats 1
+```
+
+预热复用图之后，可用工作线程控制对象冻结新捕获。发布的 A/B 在计时前预热形状并冻结捕获；常规显式启用允许在首次符合条件时捕获。日志的 `installed` 表示类钩子已安装，`worker_attached` 表示合格 worker 已接入，`runtime_effective` 表示该 worker 已实际提交对应路径的图重放。超过单请求 8K 容量或形状不满足时走原生路径。
+
+## 回退
+
+停止当前进程，运行 `vllm-hust-ext extension disable "$bundle"`，然后用相同命令启动。也可在重启前设置 `VLLM_HUST_FIA_DECODE_REPLAY_KILL_SWITCH=1`，它优先于启用信号。两个开关都在新进程中生效。
+
+```bash
+python3 -m unittest discover -s tests -v
+```

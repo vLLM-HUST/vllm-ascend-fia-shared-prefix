@@ -1,0 +1,55 @@
+{
+  "schema_version": "vllm-hust-mod-metadata-v1",
+  "mod_id": "ascend-fia-decode-replay",
+  "repository": "vllm-ascend-fia-decode-replay",
+  "display_name": "Ascend 910B2 CANN FIA Decode Replay",
+  "canonical_repository": "https://github.com/vLLM-HUST/vllm-ascend-fia-decode-replay",
+  "responsibility": {
+    "organization": "vLLM-HUST",
+    "maintainers": [
+      {
+        "name": "hellolazy",
+        "github": "hellolazy1024"
+      }
+    ],
+    "advisor_status": "unknown",
+    "advisors": []
+  },
+  "lifecycle": {
+    "status": "experimental",
+    "default_enabled": false,
+    "activation_contract": "Enable the extension in the manager and launch with its rendered environment on the pinned Ascend host.",
+    "rollback_contract": "Disable the extension or set the kill switch, then restart the worker."
+  },
+  "scope": {
+    "mechanism": "Replay fixed-capacity CANN FIA decode graphs with dynamic paged KV metadata.",
+    "supported_workloads": [
+      "910B2 single-rank Qwen3 BF16 offline decode"
+    ],
+    "out_of_scope": [
+      "Ascend C prototype",
+      "speculative decode",
+      "multi-rank graphs",
+      "unqualified online deployments"
+    ]
+  },
+  "evidence": {
+    "qualification": "offline_npu_validation",
+    "latest_result": "evidence/mod-validation.json",
+    "index": "docs/EXPERIMENT.md",
+    "performance_claims": [
+      {
+        "workload": "QASPER cold single-request, 128-token cap, regular length groups",
+        "metric": "output token throughput",
+        "change_percent": 56.5,
+        "evidence": "evidence/mod-validation.json"
+      },
+      {
+        "workload": "QASPER full paired shared-prefix, fixed 32-token budget",
+        "metric": "output token throughput",
+        "change_percent": 4.68,
+        "evidence": "evidence/mod-validation.json"
+      }
+    ]
+  }
+}
