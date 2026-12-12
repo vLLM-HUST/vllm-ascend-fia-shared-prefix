@@ -1,6 +1,8 @@
-# Ascend 910B2 CANN FIA 解码图 MOD
+# Ascend 910B2 CANN FIA 共享前缀 MOD
 
-在 vLLM Ascend 的 Qwen3 BF16 解码路径上复用固定容量的 CANN FIA 图。单请求使用 4K／8K 容量桶，可以关闭前缀缓存。多请求命中公共页时共享逻辑页表中的前缀，保留各自动态后缀。两条路径都使用宿主分配的物理 KV 页和 CANN FIA。
+在 vLLM Ascend 上，让同一纯解码批次里共享前缀的多个 Qwen3 BF16 请求，在每个注意力层共用一次 CANN FIA 调用。逻辑页表集中列出公共页，逐 query 掩码隔离各自的动态后缀。整步图重放读取每步刷新的页表和长度，KV 数据留在宿主分配的物理页中。
+
+这个 MOD 也提供 4K／8K 单请求图，可在关闭前缀缓存时工作。
 
 本仓库采用 [vLLM-HUST Patch Plugin Template](https://github.com/vLLM-HUST/patch-plugin-template) 的独立 wheel、默认关闭、宿主源码指纹、排他资源声明、运行时证据和回退约定。Extension Manager 通过 Manifest 0.3 发现并启用 Bundle；vLLM 通过 `vllm.general_plugins` 加载 worker 钩子。适用范围为单张 910B2、单 rank、单 worker 进程、Qwen3 BF16、128-token KV 页、非推测解码及 `FULL_DECODE_ONLY`。钩子在 Ascend 正常导入 runner 后执行，对不匹配的宿主方法拒绝安装。
 

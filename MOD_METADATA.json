@@ -1,9 +1,9 @@
 {
   "schema_version": "vllm-hust-mod-metadata-v1",
   "mod_id": "ascend-fia-decode-replay",
-  "repository": "vllm-ascend-fia-decode-replay",
-  "display_name": "Ascend 910B2 CANN FIA Decode Replay",
-  "canonical_repository": "https://github.com/vLLM-HUST/vllm-ascend-fia-decode-replay",
+  "repository": "vllm-ascend-fia-shared-prefix",
+  "display_name": "Ascend 910B2 CANN FIA Shared Prefix",
+  "canonical_repository": "https://github.com/vLLM-HUST/vllm-ascend-fia-shared-prefix",
   "responsibility": {
     "organization": "vLLM-HUST",
     "maintainers": [
@@ -22,7 +22,7 @@
     "rollback_contract": "Disable the extension or set the kill switch, then restart the worker."
   },
   "scope": {
-    "mechanism": "Replay fixed-capacity CANN FIA decode graphs with dynamic paged KV metadata.",
+    "mechanism": "Use one paged CANN FIA call per attention layer for multiple requests sharing a prefix, with dynamic suffix masks and decode graph replay.",
     "supported_workloads": [
       "910B2 single-rank Qwen3 BF16 offline decode"
     ],
