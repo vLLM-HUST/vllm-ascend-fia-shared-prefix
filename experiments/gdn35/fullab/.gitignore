@@ -1,0 +1,16 @@
+__pycache__/
+*.log
+*.jsonl
+*.tgz
+bin/
+kernel_src/
+*.o
+cache-*/
+home/
+[ABTLQDRG]*/
+jobs.jsonl
+/manifest.json
+!evidence/manifest.json
+qasper-test-v0.3.json
+*.sha
+private/

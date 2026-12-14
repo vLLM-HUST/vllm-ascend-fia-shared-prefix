@@ -1,0 +1,298 @@
+{
+  "A1": {
+    "binaries": 134,
+    "groups": {
+      "qasper.cold": {
+        "n": 507,
+        "over4": 70,
+        "compile": 70,
+        "over4_compile": 70,
+        "seconds": 1020.9599440922029,
+        "compile_batch_seconds": 424.4123706649989
+      },
+      "qasper.seed": {
+        "n": 507,
+        "over4": 26,
+        "compile": 26,
+        "over4_compile": 26,
+        "seconds": 700.0545930077787,
+        "compile_batch_seconds": 142.32019596360624
+      },
+      "qasper.hot": {
+        "n": 507,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 565.8451915872283,
+        "compile_batch_seconds": 0.0
+      },
+      "gsm8k.cold": {
+        "n": 330,
+        "over4": 141,
+        "compile": 3,
+        "over4_compile": 3,
+        "seconds": 1676.4534881573636,
+        "compile_batch_seconds": 32.710705693112686
+      },
+      "gsm8k.seed": {
+        "n": 330,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 949.2118052076548,
+        "compile_batch_seconds": 0.0
+      },
+      "gsm8k.hot": {
+        "n": 330,
+        "over4": 81,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 1488.4945745503064,
+        "compile_batch_seconds": 0.0
+      },
+      "field.cold": {
+        "n": 38,
+        "over4": 15,
+        "compile": 14,
+        "over4_compile": 14,
+        "seconds": 177.8518527308479,
+        "compile_batch_seconds": 113.26047207345255
+      }
+    }
+  },
+  "B1": {
+    "binaries": 1,
+    "groups": {
+      "qasper.cold": {
+        "n": 507,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 678.0281449574977,
+        "compile_batch_seconds": 0.0
+      },
+      "qasper.seed": {
+        "n": 507,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 575.5442258580588,
+        "compile_batch_seconds": 0.0
+      },
+      "qasper.hot": {
+        "n": 507,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 552.8694567298517,
+        "compile_batch_seconds": 0.0
+      },
+      "gsm8k.cold": {
+        "n": 330,
+        "over4": 128,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 1631.0744631276466,
+        "compile_batch_seconds": 0.0
+      },
+      "gsm8k.seed": {
+        "n": 330,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 933.7991406004876,
+        "compile_batch_seconds": 0.0
+      },
+      "gsm8k.hot": {
+        "n": 330,
+        "over4": 79,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 1426.274222517386,
+        "compile_batch_seconds": 0.0
+      },
+      "field.cold": {
+        "n": 38,
+        "over4": 1,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 100.1242580874823,
+        "compile_batch_seconds": 0.0
+      }
+    }
+  },
+  "B2": {
+    "binaries": 1,
+    "groups": {
+      "qasper.cold": {
+        "n": 507,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 675.3937221895903,
+        "compile_batch_seconds": 0.0
+      },
+      "qasper.seed": {
+        "n": 507,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 572.3988310215063,
+        "compile_batch_seconds": 0.0
+      },
+      "qasper.hot": {
+        "n": 507,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 550.6380138588138,
+        "compile_batch_seconds": 0.0
+      },
+      "gsm8k.cold": {
+        "n": 330,
+        "over4": 127,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 1625.6621041540056,
+        "compile_batch_seconds": 0.0
+      },
+      "gsm8k.seed": {
+        "n": 330,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 929.7505223215558,
+        "compile_batch_seconds": 0.0
+      },
+      "gsm8k.hot": {
+        "n": 330,
+        "over4": 78,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 1422.222114221193,
+        "compile_batch_seconds": 0.0
+      },
+      "field.cold": {
+        "n": 38,
+        "over4": 1,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 100.0014018425718,
+        "compile_batch_seconds": 0.0
+      }
+    }
+  },
+  "A2": {
+    "binaries": 131,
+    "groups": {
+      "qasper.cold": {
+        "n": 507,
+        "over4": 70,
+        "compile": 70,
+        "over4_compile": 70,
+        "seconds": 1043.6365757305175,
+        "compile_batch_seconds": 445.8405467667617
+      },
+      "qasper.seed": {
+        "n": 507,
+        "over4": 26,
+        "compile": 26,
+        "over4_compile": 26,
+        "seconds": 707.9624569872394,
+        "compile_batch_seconds": 148.65579854603857
+      },
+      "qasper.hot": {
+        "n": 507,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 567.6288730595261,
+        "compile_batch_seconds": 0.0
+      },
+      "gsm8k.cold": {
+        "n": 330,
+        "over4": 140,
+        "compile": 3,
+        "over4_compile": 3,
+        "seconds": 1682.2797421454452,
+        "compile_batch_seconds": 33.18215553089976
+      },
+      "gsm8k.seed": {
+        "n": 330,
+        "over4": 0,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 956.5459234039299,
+        "compile_batch_seconds": 0.0
+      },
+      "gsm8k.hot": {
+        "n": 330,
+        "over4": 82,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 1499.8814050396904,
+        "compile_batch_seconds": 0.0
+      },
+      "field.cold": {
+        "n": 38,
+        "over4": 15,
+        "compile": 14,
+        "over4_compile": 14,
+        "seconds": 183.48903629509732,
+        "compile_batch_seconds": 118.53853019606322
+      }
+    }
+  },
+  "A1share": {
+    "binaries": 17,
+    "groups": {
+      "share.cold": {
+        "n": 8,
+        "over4": 8,
+        "compile": 7,
+        "over4_compile": 7,
+        "seconds": 231.89311007782817,
+        "compile_batch_seconds": 199.54158174805343
+      }
+    }
+  },
+  "B1share": {
+    "binaries": 1,
+    "groups": {
+      "share.cold": {
+        "n": 8,
+        "over4": 8,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 195.5416099638678,
+        "compile_batch_seconds": 0.0
+      }
+    }
+  },
+  "B2share": {
+    "binaries": 1,
+    "groups": {
+      "share.cold": {
+        "n": 8,
+        "over4": 8,
+        "compile": 0,
+        "over4_compile": 0,
+        "seconds": 196.68702884297818,
+        "compile_batch_seconds": 0.0
+      }
+    }
+  },
+  "A2share": {
+    "binaries": 17,
+    "groups": {
+      "share.cold": {
+        "n": 8,
+        "over4": 8,
+        "compile": 7,
+        "over4_compile": 7,
+        "seconds": 236.91352225560695,
+        "compile_batch_seconds": 204.37941892957315
+      }
+    }
+  }
+}

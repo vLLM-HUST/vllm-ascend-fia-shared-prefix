@@ -1,0 +1,136 @@
+{
+  "A": {
+    "qasper.cold": {
+      "n": 1451,
+      "different": 5,
+      "first_token": 0,
+      "changed_stop": 0
+    },
+    "qasper.hot": {
+      "n": 1451,
+      "different": 3,
+      "first_token": 0,
+      "changed_stop": 0
+    },
+    "gsm8k.cold": {
+      "n": 1319,
+      "different": 1,
+      "first_token": 0,
+      "changed_stop": 0
+    },
+    "gsm8k.hot": {
+      "n": 1319,
+      "different": 5,
+      "first_token": 0,
+      "changed_stop": 0
+    },
+    "field.cold": {
+      "n": 150,
+      "different": 0,
+      "first_token": 0,
+      "changed_stop": 0
+    },
+    "share.cold": {
+      "n": 32,
+      "different": 1,
+      "first_token": 0,
+      "changed_stop": 0
+    }
+  },
+  "B": {
+    "qasper.cold": {
+      "n": 1451,
+      "different": 3,
+      "first_token": 0,
+      "changed_stop": 0
+    },
+    "qasper.hot": {
+      "n": 1451,
+      "different": 3,
+      "first_token": 0,
+      "changed_stop": 0
+    },
+    "gsm8k.cold": {
+      "n": 1319,
+      "different": 3,
+      "first_token": 0,
+      "changed_stop": 0
+    },
+    "gsm8k.hot": {
+      "n": 1319,
+      "different": 2,
+      "first_token": 0,
+      "changed_stop": 0
+    },
+    "field.cold": {
+      "n": 150,
+      "different": 0,
+      "first_token": 0,
+      "changed_stop": 0
+    },
+    "share.cold": {
+      "n": 32,
+      "different": 4,
+      "first_token": 0,
+      "changed_stop": 0
+    }
+  },
+  "edge": {
+    "lengths": [
+      [
+        30,
+        24,
+        37,
+        34
+      ],
+      [
+        30,
+        24,
+        37,
+        34
+      ],
+      [
+        30,
+        24,
+        37,
+        34
+      ],
+      [
+        30,
+        24,
+        37,
+        34
+      ],
+      [
+        30,
+        24,
+        37,
+        34
+      ],
+      [
+        30,
+        24,
+        37,
+        34
+      ],
+      [
+        30,
+        24,
+        37,
+        34
+      ],
+      [
+        30,
+        24,
+        37,
+        34
+      ]
+    ],
+    "distinct": [
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+}
