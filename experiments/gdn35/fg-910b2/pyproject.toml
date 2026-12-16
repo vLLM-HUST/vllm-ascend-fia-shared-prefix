@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77","wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hust-fg-910b2"
+version = "0.1.0"
+requires-python = ">=3.12"
+description = "Opt-in shared FIA and GDN fan-out for the tested Ascend runtime"
+
+[project.entry-points."vllm.general_plugins"]
+hust_fg = "hust_fg.plugin:register"
+
+[project.entry-points."vllm_hust.extension_bundles"]
+"org.vllm-hust.fg-910b2" = "hust_fg"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+hust_fg = ["*.json"]

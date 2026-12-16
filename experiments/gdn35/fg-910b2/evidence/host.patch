@@ -1,0 +1,590 @@
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/_310p/worker_310p.py compat/vllm_ascend/_310p/worker_310p.py
+--- asc/vllm_ascend/_310p/worker_310p.py	2026-12-16 08:32:23.830802437 +0000
++++ compat/vllm_ascend/_310p/worker_310p.py	2026-12-16 08:44:30.007946881 +0000
+@@ -23,7 +23,7 @@
+ from vllm.utils.mem_constants import GiB_bytes
+ from vllm.utils.mem_utils import MemorySnapshot, memory_profiling
+ from vllm.utils.torch_utils import set_random_seed  # noqa: E402
+-from vllm.v1.core.kv_cache_utils import get_kv_cache_groups
++from vllm.v1.core.kv_cache_planning import get_kv_cache_groups
+ 
+ from vllm_ascend._310p.kv_cache_sharing import get_310p_shared_cache_slots
+ from vllm_ascend._310p.model_runner_310p import NPUModelRunner310
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/_triton_compat.py compat/vllm_ascend/_triton_compat.py
+--- asc/vllm_ascend/_triton_compat.py	2026-12-16 08:32:23.794801542 +0000
++++ compat/vllm_ascend/_triton_compat.py	2026-12-16 09:03:47.511836999 +0000
+@@ -20,7 +20,7 @@
+     # Official Ascend wheels publish the distribution as ``triton-ascend``
+     # while providing the same top-level ``triton`` package. Check both names
+     # so a valid 3.6 wheel is not mistaken for a legacy installation.
+-    for distribution in ("triton", "triton-ascend"):
++    for distribution in ("triton-ascend", "triton"):
+         try:
+             version = importlib.metadata.version(distribution)
+         except importlib.metadata.PackageNotFoundError:
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/compilation/graph_fusion_pass_manager.py compat/vllm_ascend/compilation/graph_fusion_pass_manager.py
+--- asc/vllm_ascend/compilation/graph_fusion_pass_manager.py	2026-12-16 08:32:23.870803431 +0000
++++ compat/vllm_ascend/compilation/graph_fusion_pass_manager.py	2026-12-16 08:47:06.643509146 +0000
+@@ -75,7 +75,7 @@
+ 
+             self.passes.append(MulsAddFusionPass(config))
+ 
+-        if config.compilation_config.pass_config.fuse_gemm_comms and profile.supports(
++        if getattr(config.compilation_config.pass_config,"fuse_gemm_comms",False) and profile.supports(
+             HardwareCapability.GRAPH_MM_REDUCE_SCATTER_FUSION
+         ):
+             from .passes.mm_reduce_scatter_fusion_pass import MatmulReduceScatterFusionPass
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_expand_bfloat16_t.h compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_expand_bfloat16_t.h
+--- asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_expand_bfloat16_t.h	2026-12-16 09:24:48.000000000 +0000
++++ compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_expand_bfloat16_t.h	1970-01-01 00:00:00.000000000 +0000
+@@ -1,10 +0,0 @@
+-#ifndef HEADER_ACLRTLAUNCH_BGMV_EXPAND_BFLOAT16_T_H
+-#define HEADER_ACLRTLAUNCH_BGMV_EXPAND_BFLOAT16_T_H
+-#include "acl/acl_base.h"
+-
+-#ifndef ACLRT_LAUNCH_KERNEL
+-#define ACLRT_LAUNCH_KERNEL(kernel_func) aclrtlaunch_##kernel_func
+-#endif
+-
+-extern "C" uint32_t aclrtlaunch_bgmv_expand_bfloat16_t(uint32_t numBlocks, aclrtStream stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim);
+-#endif
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_expand_half.h compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_expand_half.h
+--- asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_expand_half.h	2026-12-16 09:24:48.000000000 +0000
++++ compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_expand_half.h	1970-01-01 00:00:00.000000000 +0000
+@@ -1,10 +0,0 @@
+-#ifndef HEADER_ACLRTLAUNCH_BGMV_EXPAND_HALF_H
+-#define HEADER_ACLRTLAUNCH_BGMV_EXPAND_HALF_H
+-#include "acl/acl_base.h"
+-
+-#ifndef ACLRT_LAUNCH_KERNEL
+-#define ACLRT_LAUNCH_KERNEL(kernel_func) aclrtlaunch_##kernel_func
+-#endif
+-
+-extern "C" uint32_t aclrtlaunch_bgmv_expand_half(uint32_t numBlocks, aclrtStream stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim);
+-#endif
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_shrink_bfloat16_t.h compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_shrink_bfloat16_t.h
+--- asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_shrink_bfloat16_t.h	2026-12-16 09:24:48.000000000 +0000
++++ compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_shrink_bfloat16_t.h	1970-01-01 00:00:00.000000000 +0000
+@@ -1,10 +0,0 @@
+-#ifndef HEADER_ACLRTLAUNCH_BGMV_SHRINK_BFLOAT16_T_H
+-#define HEADER_ACLRTLAUNCH_BGMV_SHRINK_BFLOAT16_T_H
+-#include "acl/acl_base.h"
+-
+-#ifndef ACLRT_LAUNCH_KERNEL
+-#define ACLRT_LAUNCH_KERNEL(kernel_func) aclrtlaunch_##kernel_func
+-#endif
+-
+-extern "C" uint32_t aclrtlaunch_bgmv_shrink_bfloat16_t(uint32_t numBlocks, aclrtStream stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale);
+-#endif
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_shrink_half.h compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_shrink_half.h
+--- asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_shrink_half.h	2026-12-16 09:24:48.000000000 +0000
++++ compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_bgmv_shrink_half.h	1970-01-01 00:00:00.000000000 +0000
+@@ -1,10 +0,0 @@
+-#ifndef HEADER_ACLRTLAUNCH_BGMV_SHRINK_HALF_H
+-#define HEADER_ACLRTLAUNCH_BGMV_SHRINK_HALF_H
+-#include "acl/acl_base.h"
+-
+-#ifndef ACLRT_LAUNCH_KERNEL
+-#define ACLRT_LAUNCH_KERNEL(kernel_func) aclrtlaunch_##kernel_func
+-#endif
+-
+-extern "C" uint32_t aclrtlaunch_bgmv_shrink_half(uint32_t numBlocks, aclrtStream stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale);
+-#endif
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_expand_bfloat16_t.h compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_expand_bfloat16_t.h
+--- asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_expand_bfloat16_t.h	2026-12-16 09:24:48.000000000 +0000
++++ compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_expand_bfloat16_t.h	1970-01-01 00:00:00.000000000 +0000
+@@ -1,10 +0,0 @@
+-#ifndef HEADER_ACLRTLAUNCH_SGMV_EXPAND_BFLOAT16_T_H
+-#define HEADER_ACLRTLAUNCH_SGMV_EXPAND_BFLOAT16_T_H
+-#include "acl/acl_base.h"
+-
+-#ifndef ACLRT_LAUNCH_KERNEL
+-#define ACLRT_LAUNCH_KERNEL(kernel_func) aclrtlaunch_##kernel_func
+-#endif
+-
+-extern "C" uint32_t aclrtlaunch_sgmv_expand_bfloat16_t(uint32_t numBlocks, aclrtStream stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim);
+-#endif
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_expand_half.h compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_expand_half.h
+--- asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_expand_half.h	2026-12-16 09:24:48.000000000 +0000
++++ compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_expand_half.h	1970-01-01 00:00:00.000000000 +0000
+@@ -1,10 +0,0 @@
+-#ifndef HEADER_ACLRTLAUNCH_SGMV_EXPAND_HALF_H
+-#define HEADER_ACLRTLAUNCH_SGMV_EXPAND_HALF_H
+-#include "acl/acl_base.h"
+-
+-#ifndef ACLRT_LAUNCH_KERNEL
+-#define ACLRT_LAUNCH_KERNEL(kernel_func) aclrtlaunch_##kernel_func
+-#endif
+-
+-extern "C" uint32_t aclrtlaunch_sgmv_expand_half(uint32_t numBlocks, aclrtStream stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim);
+-#endif
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_shrink_bfloat16_t.h compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_shrink_bfloat16_t.h
+--- asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_shrink_bfloat16_t.h	2026-12-16 09:24:48.000000000 +0000
++++ compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_shrink_bfloat16_t.h	1970-01-01 00:00:00.000000000 +0000
+@@ -1,10 +0,0 @@
+-#ifndef HEADER_ACLRTLAUNCH_SGMV_SHRINK_BFLOAT16_T_H
+-#define HEADER_ACLRTLAUNCH_SGMV_SHRINK_BFLOAT16_T_H
+-#include "acl/acl_base.h"
+-
+-#ifndef ACLRT_LAUNCH_KERNEL
+-#define ACLRT_LAUNCH_KERNEL(kernel_func) aclrtlaunch_##kernel_func
+-#endif
+-
+-extern "C" uint32_t aclrtlaunch_sgmv_shrink_bfloat16_t(uint32_t numBlocks, aclrtStream stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale);
+-#endif
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_shrink_half.h compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_shrink_half.h
+--- asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_shrink_half.h	2026-12-16 09:24:48.000000000 +0000
++++ compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_sgmv_shrink_half.h	1970-01-01 00:00:00.000000000 +0000
+@@ -1,10 +0,0 @@
+-#ifndef HEADER_ACLRTLAUNCH_SGMV_SHRINK_HALF_H
+-#define HEADER_ACLRTLAUNCH_SGMV_SHRINK_HALF_H
+-#include "acl/acl_base.h"
+-
+-#ifndef ACLRT_LAUNCH_KERNEL
+-#define ACLRT_LAUNCH_KERNEL(kernel_func) aclrtlaunch_##kernel_func
+-#endif
+-
+-extern "C" uint32_t aclrtlaunch_sgmv_shrink_half(uint32_t numBlocks, aclrtStream stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale);
+-#endif
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_triple_chevrons_func.h compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_triple_chevrons_func.h
+--- asc/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_triple_chevrons_func.h	2026-12-16 09:24:48.000000000 +0000
++++ compat/vllm_ascend/include/vllm_ascend_kernels/aclrtlaunch_triple_chevrons_func.h	1970-01-01 00:00:00.000000000 +0000
+@@ -1,120 +0,0 @@
+-
+-#ifndef HEADER_ACLRTLAUNCH_BGMV_EXPAND_BFLOAT16_T_HKERNEL_H_
+-#define HEADER_ACLRTLAUNCH_BGMV_EXPAND_BFLOAT16_T_HKERNEL_H_
+-
+-
+-
+-extern "C" uint32_t aclrtlaunch_bgmv_expand_bfloat16_t(uint32_t numBlocks, void* stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim);
+-
+-inline uint32_t bgmv_expand_bfloat16_t(uint32_t numBlocks, void* hold, void* stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim)
+-{
+-    (void)hold;
+-    return aclrtlaunch_bgmv_expand_bfloat16_t(numBlocks, stream, x, weight, indices, indicesSize, yIn, yOut, batchSize, numTokensPerCore, maxLoRARank, outputHiddenDim, sliceOffset, outputFullDim);
+-}
+-
+-#endif
+-
+-#ifndef HEADER_ACLRTLAUNCH_BGMV_EXPAND_HALF_HKERNEL_H_
+-#define HEADER_ACLRTLAUNCH_BGMV_EXPAND_HALF_HKERNEL_H_
+-
+-
+-
+-extern "C" uint32_t aclrtlaunch_bgmv_expand_half(uint32_t numBlocks, void* stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim);
+-
+-inline uint32_t bgmv_expand_half(uint32_t numBlocks, void* hold, void* stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim)
+-{
+-    (void)hold;
+-    return aclrtlaunch_bgmv_expand_half(numBlocks, stream, x, weight, indices, indicesSize, yIn, yOut, batchSize, numTokensPerCore, maxLoRARank, outputHiddenDim, sliceOffset, outputFullDim);
+-}
+-
+-#endif
+-
+-#ifndef HEADER_ACLRTLAUNCH_BGMV_SHRINK_BFLOAT16_T_HKERNEL_H_
+-#define HEADER_ACLRTLAUNCH_BGMV_SHRINK_BFLOAT16_T_HKERNEL_H_
+-
+-
+-
+-extern "C" uint32_t aclrtlaunch_bgmv_shrink_bfloat16_t(uint32_t numBlocks, void* stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale);
+-
+-inline uint32_t bgmv_shrink_bfloat16_t(uint32_t numBlocks, void* hold, void* stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale)
+-{
+-    (void)hold;
+-    return aclrtlaunch_bgmv_shrink_bfloat16_t(numBlocks, stream, x, weight, indices, indicesSize, y, batchSize, numTokensPerCore, inputHiddenDim, maxLoRARank, scale);
+-}
+-
+-#endif
+-
+-#ifndef HEADER_ACLRTLAUNCH_BGMV_SHRINK_HALF_HKERNEL_H_
+-#define HEADER_ACLRTLAUNCH_BGMV_SHRINK_HALF_HKERNEL_H_
+-
+-
+-
+-extern "C" uint32_t aclrtlaunch_bgmv_shrink_half(uint32_t numBlocks, void* stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale);
+-
+-inline uint32_t bgmv_shrink_half(uint32_t numBlocks, void* hold, void* stream, void* x, void* weight, void* indices, uint32_t indicesSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale)
+-{
+-    (void)hold;
+-    return aclrtlaunch_bgmv_shrink_half(numBlocks, stream, x, weight, indices, indicesSize, y, batchSize, numTokensPerCore, inputHiddenDim, maxLoRARank, scale);
+-}
+-
+-#endif
+-
+-#ifndef HEADER_ACLRTLAUNCH_SGMV_EXPAND_BFLOAT16_T_HKERNEL_H_
+-#define HEADER_ACLRTLAUNCH_SGMV_EXPAND_BFLOAT16_T_HKERNEL_H_
+-
+-
+-
+-extern "C" uint32_t aclrtlaunch_sgmv_expand_bfloat16_t(uint32_t numBlocks, void* stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim);
+-
+-inline uint32_t sgmv_expand_bfloat16_t(uint32_t numBlocks, void* hold, void* stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim)
+-{
+-    (void)hold;
+-    return aclrtlaunch_sgmv_expand_bfloat16_t(numBlocks, stream, x, weight, loraIndices, loraIndicesSize, seqLen, seqLenSize, yIn, yOut, batchSize, numTokensPerCore, maxLoRARank, outputHiddenDim, sliceOffset, outputFullDim);
+-}
+-
+-#endif
+-
+-#ifndef HEADER_ACLRTLAUNCH_SGMV_EXPAND_HALF_HKERNEL_H_
+-#define HEADER_ACLRTLAUNCH_SGMV_EXPAND_HALF_HKERNEL_H_
+-
+-
+-
+-extern "C" uint32_t aclrtlaunch_sgmv_expand_half(uint32_t numBlocks, void* stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim);
+-
+-inline uint32_t sgmv_expand_half(uint32_t numBlocks, void* hold, void* stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* yIn, void* yOut, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t maxLoRARank, uint32_t outputHiddenDim, uint32_t sliceOffset, uint32_t outputFullDim)
+-{
+-    (void)hold;
+-    return aclrtlaunch_sgmv_expand_half(numBlocks, stream, x, weight, loraIndices, loraIndicesSize, seqLen, seqLenSize, yIn, yOut, batchSize, numTokensPerCore, maxLoRARank, outputHiddenDim, sliceOffset, outputFullDim);
+-}
+-
+-#endif
+-
+-#ifndef HEADER_ACLRTLAUNCH_SGMV_SHRINK_BFLOAT16_T_HKERNEL_H_
+-#define HEADER_ACLRTLAUNCH_SGMV_SHRINK_BFLOAT16_T_HKERNEL_H_
+-
+-
+-
+-extern "C" uint32_t aclrtlaunch_sgmv_shrink_bfloat16_t(uint32_t numBlocks, void* stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale);
+-
+-inline uint32_t sgmv_shrink_bfloat16_t(uint32_t numBlocks, void* hold, void* stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale)
+-{
+-    (void)hold;
+-    return aclrtlaunch_sgmv_shrink_bfloat16_t(numBlocks, stream, x, weight, loraIndices, loraIndicesSize, seqLen, seqLenSize, y, batchSize, numTokensPerCore, inputHiddenDim, maxLoRARank, scale);
+-}
+-
+-#endif
+-
+-#ifndef HEADER_ACLRTLAUNCH_SGMV_SHRINK_HALF_HKERNEL_H_
+-#define HEADER_ACLRTLAUNCH_SGMV_SHRINK_HALF_HKERNEL_H_
+-
+-
+-
+-extern "C" uint32_t aclrtlaunch_sgmv_shrink_half(uint32_t numBlocks, void* stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale);
+-
+-inline uint32_t sgmv_shrink_half(uint32_t numBlocks, void* hold, void* stream, void* x, void* weight, void* loraIndices, uint32_t loraIndicesSize, void* seqLen, uint32_t seqLenSize, void* y, uint32_t batchSize, uint32_t numTokensPerCore, uint32_t inputHiddenDim, uint32_t maxLoRARank, float scale)
+-{
+-    (void)hold;
+-    return aclrtlaunch_sgmv_shrink_half(numBlocks, stream, x, weight, loraIndices, loraIndicesSize, seqLen, seqLenSize, y, batchSize, numTokensPerCore, inputHiddenDim, maxLoRARank, scale);
+-}
+-
+-#endif
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/models/deepseek_v4/compressor.py compat/vllm_ascend/models/deepseek_v4/compressor.py
+--- asc/vllm_ascend/models/deepseek_v4/compressor.py	2026-12-16 08:32:24.002806711 +0000
++++ compat/vllm_ascend/models/deepseek_v4/compressor.py	2026-12-16 08:46:47.083065691 +0000
+@@ -34,7 +34,7 @@
+ from vllm.model_executor.layers.linear import ReplicatedLinear
+ from vllm.model_executor.layers.quantization import QuantizationConfig
+ from vllm.models.deepseek_v4.compressor import CompressorStateCache
+-from vllm.transformers_utils.configs.deepseek_v4 import DeepseekV4Config
++from transformers import DeepseekV4Config
+ from vllm.v1.kv_cache_interface import KVCacheSpec
+ 
+ from vllm_ascend.core.kv_cache_interface import AscendSlidingWindowMLASpec
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/models/deepseek_v4/indexer.py compat/vllm_ascend/models/deepseek_v4/indexer.py
+--- asc/vllm_ascend/models/deepseek_v4/indexer.py	2026-12-16 08:32:24.002806711 +0000
++++ compat/vllm_ascend/models/deepseek_v4/indexer.py	2026-12-16 08:46:47.083065691 +0000
+@@ -36,7 +36,7 @@
+ from vllm.model_executor.layers.linear import ReplicatedLinear
+ from vllm.model_executor.layers.quantization import QuantizationConfig
+ from vllm.models.deepseek_v4.attention import DeepseekV4IndexerCache
+-from vllm.transformers_utils.configs.deepseek_v4 import DeepseekV4Config
++from transformers import DeepseekV4Config
+ from vllm.utils.torch_utils import kv_cache_dtype_str_to_dtype
+ from vllm.v1.kv_cache_interface import KVCacheSpec
+ 
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/models/deepseek_v4/mm_preprocess.py compat/vllm_ascend/models/deepseek_v4/mm_preprocess.py
+--- asc/vllm_ascend/models/deepseek_v4/mm_preprocess.py	2026-12-16 08:32:24.002806711 +0000
++++ compat/vllm_ascend/models/deepseek_v4/mm_preprocess.py	2026-12-16 08:46:47.083065691 +0000
+@@ -46,7 +46,7 @@
+     MultiModalPromptUpdates,
+     PlaceholderFeaturesInfo,
+ )
+-from vllm.transformers_utils.configs.deepseek_v4 import DeepseekV4Config
++from transformers import DeepseekV4Config
+ 
+ IMAGE_START, IMAGE_PAD, IMAGE, IMAGE_NEW_LINE, IMAGE_END = range(5)
+ COMPRESS_PAD_TO = 4
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/models/deepseek_v4/model.py compat/vllm_ascend/models/deepseek_v4/model.py
+--- asc/vllm_ascend/models/deepseek_v4/model.py	2026-12-16 08:32:24.002806711 +0000
++++ compat/vllm_ascend/models/deepseek_v4/model.py	2026-12-16 08:46:47.083065691 +0000
+@@ -72,7 +72,7 @@
+ )
+ from vllm.platforms import current_platform
+ from vllm.sequence import IntermediateTensors
+-from vllm.transformers_utils.configs.deepseek_v4 import DeepseekV4Config
++from transformers import DeepseekV4Config
+ from vllm.utils.torch_utils import kv_cache_dtype_str_to_dtype
+ from vllm.v1.attention.backends.mla.sparse_swa import DeepseekV4SWACache as VllmDeepseekV4SWACache
+ from vllm.v1.kv_cache_interface import KVCacheSpec
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/models/deepseek_v41/cache_config.py compat/vllm_ascend/models/deepseek_v41/cache_config.py
+--- asc/vllm_ascend/models/deepseek_v41/cache_config.py	2026-12-16 08:32:23.998806612 +0000
++++ compat/vllm_ascend/models/deepseek_v41/cache_config.py	2026-12-16 08:44:30.007946881 +0000
+@@ -6,7 +6,7 @@
+ 
+ import torch
+ from vllm.config import VllmConfig
+-from vllm.v1.core.kv_cache_utils import may_override_num_blocks
++from vllm.v1.core.kv_cache_planning import may_override_num_blocks
+ from vllm.v1.kv_cache_interface import (
+     CircularBufferSpec,
+     KVCacheConfig,
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/models/glm5next/attention.py compat/vllm_ascend/models/glm5next/attention.py
+--- asc/vllm_ascend/models/glm5next/attention.py	2026-12-16 08:32:24.006806810 +0000
++++ compat/vllm_ascend/models/glm5next/attention.py	2026-12-16 08:46:47.087065782 +0000
+@@ -27,7 +27,7 @@
+     DeepSeekV2FusedQkvAProjLinear,
+     yarn_get_mscale,
+ )
+-from vllm.transformers_utils.configs.glm5_next import Glm5NextConfig
++from transformers import Glm5NextConfig
+ 
+ from vllm_ascend.models.glm5next.kv_cache import (
+     Glm5NextIndexerCache,
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/models/glm5next/cache_config.py compat/vllm_ascend/models/glm5next/cache_config.py
+--- asc/vllm_ascend/models/glm5next/cache_config.py	2026-12-16 08:32:24.010806910 +0000
++++ compat/vllm_ascend/models/glm5next/cache_config.py	2026-12-16 08:45:08.644828105 +0000
+@@ -12,7 +12,7 @@
+ 
+ from vllm.config import VllmConfig
+ from vllm.model_executor.models.utils import extract_layer_index
+-from vllm.v1.core.kv_cache_utils import (
++from vllm.v1.core.kv_cache_planning import (
+     create_kv_cache_group_specs,
+     may_override_num_blocks,
+ )
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/models/glm5next/kda.py compat/vllm_ascend/models/glm5next/kda.py
+--- asc/vllm_ascend/models/glm5next/kda.py	2026-12-16 08:32:24.010806910 +0000
++++ compat/vllm_ascend/models/glm5next/kda.py	2026-12-16 08:46:47.087065782 +0000
+@@ -25,7 +25,7 @@
+ # FusedRMSNormGated is a CustomOp, so the Ascend implementation is picked up
+ # through the OOT registration in `vllm_ascend.utils` rather than by import.
+ from vllm.third_party.flash_linear_attention.ops.kda import FusedRMSNormGated
+-from vllm.transformers_utils.configs.glm5_next import Glm5NextConfig
++from transformers import Glm5NextConfig
+ from vllm.v1.attention.backends.gdn_attn import GDNAttentionMetadata
+ 
+ from vllm_ascend.attention.utils import (
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/models/glm5next/model.py compat/vllm_ascend/models/glm5next/model.py
+--- asc/vllm_ascend/models/glm5next/model.py	2026-12-16 08:32:24.006806810 +0000
++++ compat/vllm_ascend/models/glm5next/model.py	2026-12-16 08:46:47.087065782 +0000
+@@ -75,7 +75,7 @@
+ from vllm.multimodal import MULTIMODAL_REGISTRY
+ from vllm.platforms import current_platform
+ from vllm.sequence import IntermediateTensors
+-from vllm.transformers_utils.configs.glm5_next import Glm5NextConfig
++from transformers import Glm5NextConfig
+ 
+ from .attention import Glm5NextMLAAttention
+ from .kda import Glm5NextLinearAttention
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/ops/gdn.py compat/vllm_ascend/ops/gdn.py
+--- asc/vllm_ascend/ops/gdn.py	2026-12-16 08:32:23.850802934 +0000
++++ compat/vllm_ascend/ops/gdn.py	2026-12-16 09:32:17.861569935 +0000
+@@ -116,7 +116,6 @@
+         conv1d,
+         _PACKED_CONV_WEIGHT_NAME,
+         packed_weight,
+-        prefer_copy=True,
+     )
+ 
+ 
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/ops/gdn_attn_builder.py compat/vllm_ascend/ops/gdn_attn_builder.py
+--- asc/vllm_ascend/ops/gdn_attn_builder.py	2026-12-16 08:32:23.850802934 +0000
++++ compat/vllm_ascend/ops/gdn_attn_builder.py	2026-12-16 09:59:09.214378547 +0000
+@@ -704,7 +704,7 @@
+         query_start_loc = m.query_start_loc
+         query_start_loc_cpu = m.query_start_loc_cpu
+         block_table_tensor = mamba_get_block_table_tensor(
+-            m.block_table_tensor,
++            m.block_table_tensor[:num_actual_reqs],
+             m.seq_lens,
+             self.kv_cache_spec,
+             self.vllm_config.cache_config.mamba_cache_mode,
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/patch/platform/patch_kv_cache_utils.py compat/vllm_ascend/patch/platform/patch_kv_cache_utils.py
+--- asc/vllm_ascend/patch/platform/patch_kv_cache_utils.py	2026-12-16 08:32:24.058808102 +0000
++++ compat/vllm_ascend/patch/platform/patch_kv_cache_utils.py	2026-12-16 09:38:22.113764442 +0000
+@@ -6,10 +6,11 @@
+ from dataclasses import replace
+ 
+ import vllm.v1.core.kv_cache_utils
++import vllm.v1.core.kv_cache_planning
+ from vllm.config import VllmConfig
+ from vllm.logger import logger
+ from vllm.utils.math_utils import cdiv, round_up
+-from vllm.v1.core.kv_cache_utils import may_override_num_blocks
++from vllm.v1.core.kv_cache_planning import may_override_num_blocks
+ from vllm.v1.kv_cache_interface import (
+     FullAttentionSpec,
+     KVCacheConfig,
+@@ -74,12 +75,12 @@
+ _KIMI_K3_TARGET_LAYER_PREFIX = "language_model.model.layers."
+ _KIMI_K3_DRAFT_LAYER_PREFIX = "model.layers."
+ _orig_resolve_kv_cache_block_sizes = vllm.v1.core.kv_cache_utils.resolve_kv_cache_block_sizes
+-_orig_get_kv_cache_groups_uniform_page_size = vllm.v1.core.kv_cache_utils._get_kv_cache_groups_uniform_page_size
+-_orig_get_kv_cache_groups = vllm.v1.core.kv_cache_utils.get_kv_cache_groups
+-_orig_get_packed_kv_cache_groups = vllm.v1.core.kv_cache_utils._get_packed_kv_cache_groups
+-_orig_get_kv_cache_config_from_groups = vllm.v1.core.kv_cache_utils.get_kv_cache_config_from_groups
+-_orig_max_memory_usage_bytes_from_groups = vllm.v1.core.kv_cache_utils._max_memory_usage_bytes_from_groups
+-_orig_pool_bytes_per_block = vllm.v1.core.kv_cache_utils._pool_bytes_per_block
++_orig_get_kv_cache_groups_uniform_page_size = vllm.v1.core.kv_cache_planning._get_kv_cache_groups_uniform_page_size
++_orig_get_kv_cache_groups = vllm.v1.core.kv_cache_planning.get_kv_cache_groups
++_orig_get_packed_kv_cache_groups = vllm.v1.core.kv_cache_planning._get_packed_kv_cache_groups
++_orig_get_kv_cache_config_from_groups = vllm.v1.core.kv_cache_planning.get_kv_cache_config_from_groups
++_orig_max_memory_usage_bytes_from_groups = vllm.v1.core.kv_cache_planning._max_memory_usage_bytes_from_groups
++_orig_pool_bytes_per_block = vllm.v1.core.kv_cache_planning._pool_bytes_per_block
+ if UniformTypeKVCacheSpecs.max_num_blocks_per_req is KVCacheSpec.max_num_blocks_per_req:
+ 
+     def _uniform_type_max_num_blocks_per_req(
+@@ -437,7 +438,7 @@
+         groups,
+         use_trailing_layer_fallback=cache_utils._uses_trailing_mtp_layers(vllm_config),
+     )
+-    vllm.v1.core.kv_cache_utils._warn_if_unannotated_eagle_mamba(
++    vllm.v1.core.kv_cache_planning._warn_if_unannotated_eagle_mamba(
+         vllm_config,
+         groups,
+     )
+@@ -616,6 +617,7 @@
+ 
+ 
+ def _ascend_max_memory_usage_bytes_from_groups(
++    builder,
+     vllm_config: VllmConfig,
+     kv_cache_groups: list[KVCacheGroupSpec],
+ ) -> int:
+@@ -625,7 +627,7 @@
+     if _get_glm5_next_cache_layout(kv_cache_groups) is not None:
+         return get_glm5_next_max_memory_usage(vllm_config, kv_cache_groups)
+     if not _is_deepseek_v4_groups(kv_cache_groups):
+-        return _orig_max_memory_usage_bytes_from_groups(vllm_config, kv_cache_groups)
++        return _orig_max_memory_usage_bytes_from_groups(builder, vllm_config, kv_cache_groups)
+ 
+     assert all(isinstance(group.kv_cache_spec, UniformTypeKVCacheSpecs) for group in kv_cache_groups)
+     full_mla_spec = kv_cache_groups[0].kv_cache_spec
+@@ -715,15 +717,15 @@
+ 
+ vllm.v1.core.kv_cache_utils.resolve_kv_cache_block_sizes = _ascend_resolve_kv_cache_block_sizes
+ assert _orig_get_packed_kv_cache_groups is not None
+-vllm.v1.core.kv_cache_utils._get_packed_kv_cache_groups = _ascend_get_packed_kv_cache_groups
+-vllm.v1.core.kv_cache_utils._get_kv_cache_groups_uniform_page_size = _get_kv_cache_groups_uniform_page_size
+-vllm.v1.core.kv_cache_utils.get_kv_cache_groups = _get_glm5_next_kv_cache_groups
++vllm.v1.core.kv_cache_planning._get_packed_kv_cache_groups = _ascend_get_packed_kv_cache_groups
++vllm.v1.core.kv_cache_planning._get_kv_cache_groups_uniform_page_size = _get_kv_cache_groups_uniform_page_size
++vllm.v1.core.kv_cache_planning.get_kv_cache_groups = _get_glm5_next_kv_cache_groups
+ KVCacheConfig.has_mamba_layers = property(  # type: ignore[assignment]
+     _kv_cache_config_has_mamba_layers
+ )
+-vllm.v1.core.kv_cache_utils.get_kv_cache_config_from_groups = _ascend_get_kv_cache_config_from_groups
+-vllm.v1.core.kv_cache_utils._max_memory_usage_bytes_from_groups = _ascend_max_memory_usage_bytes_from_groups
+-vllm.v1.core.kv_cache_utils._pool_bytes_per_block = _ascend_pool_bytes_per_block
++vllm.v1.core.kv_cache_planning.get_kv_cache_config_from_groups = _ascend_get_kv_cache_config_from_groups
++vllm.v1.core.kv_cache_planning._max_memory_usage_bytes_from_groups = _ascend_max_memory_usage_bytes_from_groups
++vllm.v1.core.kv_cache_planning._pool_bytes_per_block = _ascend_pool_bytes_per_block
+ 
+ # Also patch the reference used by engine/core.py which imports the function directly.
+ import vllm.v1.engine.core  # noqa: E402
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/platform.py compat/vllm_ascend/platform.py
+--- asc/vllm_ascend/platform.py	2026-12-16 08:32:23.790801443 +0000
++++ compat/vllm_ascend/platform.py	2026-12-16 08:47:06.603508240 +0000
+@@ -356,7 +356,7 @@
+         # default, an explicit SP/MMRS request is disabled during VllmConfig
+         # validation before the graph fusion pass can observe it.
+         pass_config = vllm_config.compilation_config.pass_config
+-        if (pass_config.enable_sp or pass_config.fuse_gemm_comms) and pass_config.sp_min_token_num is None:
++        if hasattr(pass_config, "enable_sp") and (pass_config.enable_sp or pass_config.fuse_gemm_comms) and pass_config.sp_min_token_num is None:
+             pass_config.sp_min_token_num = 1
+ 
+         # TODO: Remove this memory-saving capture-size override and its ceiling
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/quantization/methods/kv_cache/turboquant/cache.py compat/vllm_ascend/quantization/methods/kv_cache/turboquant/cache.py
+--- asc/vllm_ascend/quantization/methods/kv_cache/turboquant/cache.py	2026-12-16 08:32:24.026807307 +0000
++++ compat/vllm_ascend/quantization/methods/kv_cache/turboquant/cache.py	2026-12-16 08:44:30.007946881 +0000
+@@ -11,7 +11,7 @@
+ from vllm.logger import logger
+ from vllm.utils.math_utils import round_up
+ from vllm.utils.torch_utils import get_dtype_size
+-from vllm.v1.core.kv_cache_utils import may_override_num_blocks
++from vllm.v1.core.kv_cache_planning import may_override_num_blocks
+ from vllm.v1.kv_cache_interface import (
+     KVCacheGroupSpec,
+     KVCacheSpec,
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/spec_decode/__init__.py compat/vllm_ascend/spec_decode/__init__.py
+--- asc/vllm_ascend/spec_decode/__init__.py	2026-12-16 08:32:23.826802337 +0000
++++ compat/vllm_ascend/spec_decode/__init__.py	2026-12-16 08:46:00.494007960 +0000
+@@ -27,7 +27,6 @@
+     AscendExtractHiddenStatesProposer,
+ )
+ from vllm_ascend.spec_decode.gemma4_proposer import AscendGemma4Proposer
+-from vllm_ascend.spec_decode.medusa_proposer import AscendMedusaProposer
+ from vllm_ascend.spec_decode.multi_kv_cache_group_proposer import (
+     AscendMultiKVCacheGroupMTPProposer,
+     is_multi_kv_cache_group_mtp,
+@@ -46,6 +45,7 @@
+     elif method == "suffix":
+         return AscendSuffixDecodingProposer(vllm_config, runner)
+     elif method == "medusa":
++        from vllm_ascend.spec_decode.medusa_proposer import AscendMedusaProposer
+         return AscendMedusaProposer(vllm_config, device)
+     elif method == "dspark":
+         return AscendDSparkProposer(vllm_config, device, runner)
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/worker/model_runner_v1.py compat/vllm_ascend/worker/model_runner_v1.py
+--- asc/vllm_ascend/worker/model_runner_v1.py	2026-12-16 08:32:23.870803431 +0000
++++ compat/vllm_ascend/worker/model_runner_v1.py	2026-12-16 09:44:59.978591621 +0000
+@@ -200,7 +200,6 @@
+     AscendExtractHiddenStatesProposer,
+ )
+ from vllm_ascend.spec_decode.gemma4_proposer import AscendGemma4Proposer
+-from vllm_ascend.spec_decode.medusa_proposer import AscendMedusaProposer
+ from vllm_ascend.spec_decode.ngram_proposer import AscendNgramProposer
+ from vllm_ascend.spec_decode.ngram_proposer_npu import AscendNgramProposerNPU
+ from vllm_ascend.spec_decode.step3p5 import AscendStep3p5MTPProposer
+@@ -749,7 +748,6 @@
+             | AscendDSparkProposer
+             | AscendGemma4Proposer
+             | AscendSuffixDecodingProposer
+-            | AscendMedusaProposer
+             | AscendExtractHiddenStatesProposer
+             | None
+         ) = None
+@@ -2060,7 +2058,7 @@
+                 self._num_valid_draft_tokens,
+                 batch_size,
+             )
+-        elif isinstance(self.drafter, AscendMedusaProposer):
++        elif type(self.drafter).__name__ == "AscendMedusaProposer":
+             draft_token_ids = self.drafter.propose(
+                 # Dynamic SD: forward the scheduled K (equals the configured
+                 # maximum when the feature is disabled).
+@@ -5126,6 +5124,20 @@
+ 
+             model_type = self.model_config.hf_text_config.model_type
+             num_attn_module = 2 if model_type in ("longcat_flash", "longcat_flash_ngram") else 1
++            if model_type == 'qwen3_5_moe_text' and self.vllm_config.kv_transfer_config is None:
++                # Ascend already split padded pages into conv/SSM and K/V.
++                # Keep distinct names for MTP and backbone with the same index.
++                from vllm.model_executor.models.utils import extract_layer_index
++                assert not self.kv_caches
++                ctx = self.compilation_config.static_forward_context
++                for name in sorted(kv_caches, key=extract_layer_index):
++                    views = kv_caches[name]
++                    assert isinstance(views, (tuple, list)) and len(views)==2, (name,type(views))
++                    assert all(t.numel() for t in views)
++                    ctx[name].kv_cache = views
++                    self.kv_caches.append(views)
++                print('FG_CACHE_BIND', list(kv_caches), flush=True)
++                return kv_caches
+             bind_kv_cache(
+                 kv_caches,
+                 self.compilation_config.static_forward_context,
+diff -ruN '--exclude=__pycache__' '--exclude=_cann_ops_custom' '--exclude=*.so' asc/vllm_ascend/worker/worker.py compat/vllm_ascend/worker/worker.py
+--- asc/vllm_ascend/worker/worker.py	2026-12-16 08:32:23.866803331 +0000
++++ compat/vllm_ascend/worker/worker.py	2026-12-16 08:44:30.007946881 +0000
+@@ -54,7 +54,7 @@
+ from vllm.utils.mem_constants import GiB_bytes
+ from vllm.utils.mem_utils import MemorySnapshot, format_gib, memory_profiling
+ from vllm.utils.torch_utils import STR_DTYPE_TO_TORCH_DTYPE
+-from vllm.v1.core.kv_cache_utils import get_kv_cache_groups, unify_hybrid_kv_cache_specs
++from vllm.v1.core.kv_cache_planning import get_kv_cache_groups, unify_hybrid_kv_cache_specs
+ from vllm.v1.core.sched.output import GrammarOutput, SchedulerOutput
+ from vllm.v1.kv_cache_interface import (
+     AttentionSpec,

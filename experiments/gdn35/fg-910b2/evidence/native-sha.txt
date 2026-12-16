@@ -1,0 +1,2 @@
+aa72898760d8079c68a8f6604856f23ae4e4e28d0997a1864fc86829e7ceacff  compat/vllm_ascend/libvllm_ascend_kernels.so
+cace3d0f70293c2f1b6793fa7dd9e4bfb368e59e8d73721782c9d94307ba0363  compat/vllm_ascend/vllm_ascend_C.cpython-312-aarch64-linux-gnu.so

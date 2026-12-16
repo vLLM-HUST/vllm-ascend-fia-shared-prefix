@@ -1,0 +1,17 @@
+HUST_FG_PLANES=1
+HUST_FG_ENABLE=1
+CYCLE=[["F", "1", 3456, 12], ["FG", "1", 3456, 12], ["D", "1", 3456, 12], ["DG", "1", 3456, 12], ["DG", "1", 3456, 12], ["D", "1", 3456, 12], ["FG", "1", 3456, 12], ["F", "1", 3456, 12], ["F", "profile", 3456, 12], ["D", "profile", 3456, 12], ["FG", "profile", 3456, 12], ["DG", "profile", 3456, 12]]
+HUST_FG_MIN_PREFIX=3456
+VLLM_USE_V2_MODEL_RUNNER=0
+HUST_FG_ADMISSION=1
+PROFILE_SECONDS=100
+VLLM_ENABLE_V1_MULTIPROCESSING=0
+HUST_FG_FIA=1
+ARM=FG
+HUST_FG_BENCH=1
+PYTHONPATH=/tmp/fjj-fg-1216/parent-fla:/tmp/fjj-fg-1216/plugin11:/tmp/fjj-fg-1216/compat:/tmp/fjj-fg-1216/av:/tmp/fjj-fg-1216/core:/tmp/fjj-fg-1216/asc:/tmp/fjj-fg-1216/extra:/tmp/fjj-fg-1216/cpu:/tmp/fjj-fg-1216/lib:/tmp/fjj-fg-1216/deps:/usr/local/Ascend/cann-9.1.0/python/site-packages:/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe
+ASCEND_CUSTOM_OPP_PATH=/tmp/fjj-fg-1216/parent-fla/fla_npu/opp/vendors/fla_npu_transformer:/tmp/fjj-fg-1216/asc/vllm_ascend/_cann_ops_custom/vendors/custom_transformer
+HUST_FG_MAX_PRIVATE=12
+HUST_FG_PARENT=1
+BATCH=4
+BLOCKS=1403

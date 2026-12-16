@@ -1,0 +1,27 @@
+{
+  "source": "/usr/local/Ascend/cann-9.1.0/opp",
+  "files": {
+    "/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_transformer/ascendc/chunk_gated_delta_rule/chunk_gated_delta_rule.cpp": "3c2d30137833a8ad775e06dd34d984cab4c7193e5538da85b9ff8537713c72e1",
+    "/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_transformer/ascendc/chunk_gated_delta_rule/chunk_gated_delta_rule.h": "c02b947260c73f24212416af0ea6192165cc4d31958d3cff59921260f7d66f74",
+    "/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_transformer/ascendc/chunk_gated_delta_rule/chunk_gated_delta_rule_stage1.h": "0d1d27c6db49b45edfc80996dd92b8c9f8d1d560ac6cb64263c782265d18bd37",
+    "/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_transformer/ascendc/chunk_gated_delta_rule/chunk_gated_delta_rule_stage2.h": "ed7e4802ddb797ece6ff1a22686e3c9a6aaae7b9d861b7ae8dbf7d55096f253d",
+    "/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_transformer/ascendc/chunk_gated_delta_rule/chunk_gated_delta_rule_stage3.h": "bd29b111d6e7e90e9dfe3daa1aa9b52aae4b6671cd3d36845435c66ea7eb842e",
+    "/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_transformer/ascendc/chunk_gated_delta_rule/chunk_gated_delta_rule_tiling_data.h": "f76042dfa500f6b70c94a7f07306ed19978033c5a25bec6c5afb7469fac5dbb9",
+    "/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_transformer/ascendc/chunk_gated_delta_rule/chunk_gated_delta_rule_utils.h": "bee99011d4d38a66cd7b61963c98b718b776509101a6715bfcbbf990542acf4e",
+    "/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/impl/ops_transformer/dynamic/chunk_gated_delta_rule.py": "b515698da8189e0059c67cf4d1ad68c2a4dfc2bef392d2a00425824f18a23826",
+    "/usr/local/Ascend/cann-9.1.0/opp/built-in/op_impl/ai_core/tbe/kernel/ascend910b/ops_transformer/chunk_gated_delta_rule/ChunkGatedDeltaRule_b8eaf39689b840ee88390d15b17183a4.json": "c38566e728c1cc14a0b259100249b3c7b118781c5d07ec616d68bf931dc2434a",
+    "/tmp/fjj-fg-1216/gdn-v2/binary/ChunkGatedDeltaRule_b8eaf39689b840ee88390d15b17183a4.o": "dea5d38af53f4bd33092fb352c17f0ae6c25a6509d95d99d90c6df7f7f0009b3",
+    "/tmp/fjj-fg-1216/gdn-v2/op_kernel/chunk_gated_delta_rule.h": "bfe483bb6e8e02ad97fc5f4f52bfa576e27694c982b78a0f38c53e9a661d63e1"
+  },
+  "cmd": [
+    "opc",
+    "/tmp/fjj-fg-1216/gdn-v2/chunk_gated_delta_rule.py",
+    "--main_func=chunk_gated_delta_rule",
+    "--input_param=/tmp/fjj-fg-1216/gdn-v2/params.json",
+    "--soc_version=Ascend910B1",
+    "--output=/tmp/fjj-fg-1216/gdn-v2/binary",
+    "--impl_mode=high_performance,optional",
+    "--simplified_key_mode=0",
+    "--op_mode=dynamic"
+  ]
+}

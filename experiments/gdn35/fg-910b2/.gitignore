@@ -1,0 +1,12 @@
+**/raw.jsonl
+**/engine.log
+**/runtime/
+data/*.json
+data/*.jsonl
+*.safetensors
+*.zip
+*.tgz
+*.whl
+!wheels10/*.whl
+!wheels11/*.whl
+!wheels12/*.whl

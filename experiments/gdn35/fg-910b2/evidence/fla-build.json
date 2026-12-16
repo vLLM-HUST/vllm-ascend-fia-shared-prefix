@@ -1,0 +1,19 @@
+{
+  "original": "f4b1edbe14ba953715f51bc3dce6afed1d2a001711d28a1336e2df2ba456cc8d",
+  "object": "79ae65817e9ac8fbd08999d945cacda652e1a598dd6e1657137853aa67213d44",
+  "patch": {
+    "op_kernel/internal/arch22/operators/chunk_gated_delta_rule_fwd_h/op_kernel/gemm/kernel/gdn_fwd_h_kernel.hpp": "63c733680ce5ce54f3af2106116937ad156d5a272bbf3a13d52313561060b0aa",
+    "op_kernel/internal/arch22/operators/chunk_recompute_wu_fwd_ho/op_kernel/chunk_recompute_wu_fwd_ho.cpp": "275a40d6ed3d0d3644a5959fc71f08e2dc8d4a0f63a997d9225e1c87e74da135"
+  },
+  "cmd": [
+    "opc",
+    "/tmp/fjj-fg-1216/parent-fla/chunk_gated_delta_rule_fwd.py",
+    "--main_func=chunk_gated_delta_rule_fwd",
+    "--input_param=/tmp/fjj-fg-1216/parent-fla/params.json",
+    "--soc_version=Ascend910B1",
+    "--output=/tmp/fjj-fg-1216/parent-fla/binary",
+    "--impl_mode=high_performance,optional",
+    "--simplified_key_mode=0",
+    "--op_mode=dynamic"
+  ]
+}
