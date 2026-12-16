@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.whl binary
+*.db binary
+*.patch -text whitespace=-blank-at-eol

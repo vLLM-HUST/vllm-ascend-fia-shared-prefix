@@ -1,0 +1,7 @@
+[W1216 11:42:09.383493741 FunctionLoader.cpp:44] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1216 11:42:17.545028380 NPUCachingAllocator.cpp:177] Warning: The current CANN and Soc versions require processing for 32 padding size, with memory allocation. (function operator())
+OK 8 378 8
+OK 8 378 9
+OK 8 378 12
+OK 2 378 12
+OK 4 27 6
