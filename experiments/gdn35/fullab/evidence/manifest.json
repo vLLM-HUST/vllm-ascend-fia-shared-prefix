@@ -1,0 +1,35 @@
+{
+  "/models/datasets/ShareGPT/ShareGPT_V3_unfiltered_cleaned_split.json": "35f0e213ce091ed9b9af2a1f0755e9d39f9ccec34ab281cd4ca60d70f6479ba4",
+  "/models/Qwen3.5-35B-A3B/tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+  "/models/Qwen3.5-35B-A3B/chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+  "qasper-test-v0.3.json": "6e29ad410e6e39aa1936017fb965b30a20eb2e7751997f55b97c9d281aa884e5",
+  "test.jsonl": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+  "train.jsonl": "17f347dc51477c50d4efb83959dbb7c56297aba886e5544ee2aaed3024813465",
+  "multifieldqa_en.jsonl": "0aac182fd317dcf6d74f8e1e0f3e61029407435346c2e0b3ff9fb45ae49c5c3f",
+  "extra.json": "fb65c30d9f8a55f0d921b9559bc1179029031fd914bddf679dd19fbf56e6c18b",
+  "jobs": "6c41f1302c7d8e5e99f1253810d402325ab3f16dc58a72482f3c46c7ee95e675",
+  "qasper": [
+    416,
+    1451,
+    4138,
+    240
+  ],
+  "gsm8k": [
+    330,
+    1319,
+    4299,
+    0
+  ],
+  "field": [
+    38,
+    150,
+    16786,
+    0
+  ],
+  "share": [
+    8,
+    32,
+    444,
+    0
+  ]
+}

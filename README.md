@@ -1,5 +1,11 @@
 # Ascend 910B2 CANN FIA 共享前缀 MOD
 
+**Qwen3.5-35B-A3B 双卡实验版 B**　[机制与使用范围](experiments/gdn35/fullab/B.md) · [复现步骤](experiments/gdn35/fullab/README.md) · [逐轮 A/B 数据](experiments/gdn35/fullab/TABLES.md)
+
+在双卡 910B2、原生前缀缓存和单草稿 MTP 下，B 相对原生 A 的 QASPER 全量热缓存请求吞吐提高 2.72%，端到端 P95 降低 1.55%。GSM8K 热缓存准确率尚未通过预设非劣检验。B 由独立实验脚本启动，下方单卡插件的安装命令不会启用它。
+
+Qwen3.5-35B-A3B、TP2 和真实 MTP 的[受控分叉实验](experiments/gdn35/joint/README.md)单独运行。该路径验证 GDN 首步共享父状态、低秩写回和 FIA 公共页映射。多 Q 掩码版出现输出差异，仅保留作消融对照。下文的单卡插件默认行为和兼容范围保持不变。
+
 在 vLLM Ascend 上，让同一纯解码批次里共享前缀的多个 Qwen3 BF16 请求，在每个注意力层共用一次 CANN FIA 调用。逻辑页表集中列出公共页，逐 query 掩码隔离各自的动态后缀。整步图重放读取每步刷新的页表和长度，KV 数据留在宿主分配的物理页中。
 
 这个 MOD 也提供 4K／8K 单请求图，可在关闭前缀缓存时工作。
